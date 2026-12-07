@@ -183,6 +183,8 @@ preservar o anterior. Interromper ou fechar a aba mantém as consultas já salva
 retome no mesmo curso e atividade. Leituras de detalhes têm limite de 45 segundos
 e podem ser repetidas pelo botão de retomada. Os dados ficam no perfil local do
 Chrome; o CSV contém dados pessoais e deve ser guardado e compartilhado com cuidado.
+Veja o passo a passo de exportação e o prompt pronto para análise com IA em
+[docs/manual-exportacao-feedbacks.md](docs/manual-exportacao-feedbacks.md).
 
 ### Anotações PDF e pacote ZIP
 
