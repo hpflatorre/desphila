@@ -37,7 +37,21 @@ export async function initEvaluationReport(course, groups) {
     status.textContent = `${report.jobs.length - pending}/${report.jobs.length} consultas de turma/atividade; ${countLabel(evaluationRows(report).length, 'linha exportável', 'linhas exportáveis')}. Pendências: ${countLabel(pending, 'consulta', 'consultas')}, ${countLabel(pendingDetails, 'feedback completo', 'feedbacks completos')} e ${countLabel(pdfPending, 'leitura PDF', 'leituras PDF')}. ${countLabel(pdfFiles(report).length, 'PDF disponível', 'PDFs disponíveis')} para download. ${report.finished ? 'Rodada finalizada.' : 'Coleta parcial; pode ser retomada.'}`;
     showAge(document.querySelector('#evaluation-age'), 'Notas e feedbacks — dado mais antigo', oldestSuccessfulTimestamp(report.jobs, report.collectedAt));
   };
-  const save = async () => { await chrome.storage.local.set({ [key()]: report }); render(); };
+  const formatStorageError = error => /QUOTA_BYTES|quota/i.test(String(error?.message || error))
+    ? new Error('Armazenamento local cheio (limite do navegador atingido). Recarregue a extensão atualizada ou selecione uma atividade específica.')
+    : error;
+  const save = async () => {
+    try {
+      await chrome.storage.local.set({ [key()]: report });
+      render();
+    } catch (error) {
+      // Keep memory aligned with what actually persisted if storage rejects the write.
+      const saved = await chrome.storage.local.get(key()).catch(() => null);
+      if (saved && key() in saved) report = saved[key()];
+      render();
+      throw formatStorageError(error);
+    }
+  };
   const restore = async () => {
     const requested = key();
     start.disabled = true; refresh.disabled = true; download.disabled = true; downloadPackage.disabled = true;
@@ -66,7 +80,7 @@ export async function initEvaluationReport(course, groups) {
         const activities = exportableActivities.filter(a => scope.value === 'all' || String(a.activityId) === scope.value);
         const candidate = { courseId: course.courseId, courseCode: course.moduleCode, collectedAt: new Date().toISOString(), jobs: activities.flatMap(activity => response.groups.filter(g => groups.includes(g.code)).map(group => ({ activity, group, complete: false }))) };
         // Keep the previous snapshot exportable if discovery or the initial save fails.
-        await chrome.storage.local.set({ [key()]: candidate });
+        try { await chrome.storage.local.set({ [key()]: candidate }); } catch (error) { throw formatStorageError(error); }
         report = candidate;
       }
       report.finished = false;

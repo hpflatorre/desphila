@@ -94,6 +94,13 @@ a lista oficial RNP. O código PMMFC042 é duplicado na origem; usar courseId.
   extraídos nesta versão. Páginas/chat/LTI são pendências explícitas no CSV.
 - Os detalhes são lidos individualmente, com persistência após cada resposta,
   para permitir parada e retomada sem uma chamada longa para toda a turma.
+- Sem a permissão `unlimitedStorage`, o Chrome limita `chrome.storage.local` a
+  10 MB no total: uma única coleta completa de curso (`all`, com todos os
+  questionários) consome ~7–8 MB em JSON e fazia o segundo curso (`PMMFC004`)
+  falhar no meio da coleta (`QUOTA_BYTES quota exceeded`) mantendo o retrato
+  anterior congelado. `manifest.json` declara `unlimitedStorage` e `save()`
+  reverte `report` em memória ao último retrato salvo caso `storage.local.set`
+  falhe.
 
 ### Verificação de 19/09/2026
 
